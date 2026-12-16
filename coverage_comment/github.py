@@ -15,6 +15,7 @@ from coverage_comment import github_client, log
 from . import json
 
 GITHUB_ACTIONS_LOGIN = "github-actions[bot]"
+PR_ARTIFACTS_API_VERSION = "2026-03-10"
 
 
 class CannotDeterminePR(Exception):
@@ -209,6 +210,38 @@ def post_comment(
             issue_comments_path.post(body=contents)
         except github_client.Forbidden as exc:
             raise CannotPostComment from exc
+
+
+def publish_pr_artifact(
+    github: github_client.GitHub,
+    repository: str,
+    pr_number: int,
+    name: str,
+    contents: str,
+    commit_sha: str | None,
+) -> None:
+    """
+    Create or update a Markdown pull request artifact (GitHub preview feature,
+    displayed in the PR's "Artifacts" tab). Errors are logged, not raised.
+    """
+    kwargs: dict[str, Any] = {"type": "generic", "body": contents}
+    if commit_sha:
+        kwargs["commit_oid"] = commit_sha
+
+    try:
+        github.repos(repository).pulls(pr_number).artifacts(name).put(
+            headers={"X-GitHub-Api-Version": PR_ARTIFACTS_API_VERSION}, **kwargs
+        )
+    except github_client.ApiError:
+        log.warning(
+            "Could not publish the pull request artifact. Pull request artifacts "
+            "are a GitHub preview feature, unavailable on GitHub Enterprise Server, "
+            "and the token needs the `pull-requests: write` permission (which "
+            "pull requests from forks don't get).",
+            exc_info=True,
+        )
+    else:
+        log.info(f"Pull request artifact {name!r} published")
 
 
 def set_output(github_output: pathlib.Path | None, **kwargs: Any) -> None:

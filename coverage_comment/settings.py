@@ -50,6 +50,7 @@ class Config:
     # (from https://docs.github.com/en/actions/learn-github-actions/variables#default-environment-variables )
     GITHUB_REF: str
     GITHUB_EVENT_NAME: str
+    GITHUB_SHA: str | None = None
     GITHUB_EVENT_PATH: pathlib.Path | None = None
     GITHUB_PR_RUN_ID: int | None = None
     GITHUB_STEP_SUMMARY: pathlib.Path
@@ -65,6 +66,7 @@ class Config:
     MERGE_COVERAGE_FILES: bool = False
     COMMENT_ON_PR: bool = True
     WRITE_JOB_SUMMARY: bool = True
+    PUBLISH_PR_ARTIFACT: bool = False
     ANNOTATE_MISSING_LINES: bool = False
     ANNOTATION_TYPE: str = "warning"
     MAX_FILES_IN_COMMENT: int = 25
@@ -101,6 +103,10 @@ class Config:
 
     @classmethod
     def clean_write_job_summary(cls, value: str) -> bool:
+        return str_to_bool(value)
+
+    @classmethod
+    def clean_publish_pr_artifact(cls, value: str) -> bool:
         return str_to_bool(value)
 
     @classmethod
@@ -185,6 +191,21 @@ class Config:
             return self.GITHUB_EVENT_PAYLOAD["pull_request"]["merged"]
         except KeyError:
             return False
+
+    @property
+    def GITHUB_HEAD_SHA(self) -> str | None:
+        # On pull_request events, GITHUB_SHA is the merge commit, not the PR head
+        try:
+            return self.GITHUB_EVENT_PAYLOAD["pull_request"]["head"]["sha"]
+        except KeyError:
+            return self.GITHUB_SHA
+
+    @property
+    def FINAL_PR_ARTIFACT_NAME(self) -> str:
+        name = "Coverage report"
+        if self.SUBPROJECT_ID:
+            return f"{name} - {self.SUBPROJECT_ID}"
+        return name
 
     @property
     def FINAL_COMMENT_FILENAME(self):

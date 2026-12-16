@@ -512,6 +512,13 @@ Usage may look like this
     # If false, will not write the coverage report to the job summary.
     WRITE_JOB_SUMMARY: true
 
+    # If true, will also publish the coverage report as a pull request
+    # artifact, shown in the PR's "Artifacts" tab. This is a GitHub preview
+    # feature: https://docs.github.com/en/pull-requests/reference/pull-request-artifacts
+    # Independent from COMMENT_ON_PR. Requires the `pull-requests: write`
+    # permission, so it doesn't work on pull requests from forks.
+    PUBLISH_PR_ARTIFACT: false
+
     # If true, will create an annotation on every line with missing coverage on a pull request.
     ANNOTATE_MISSING_LINES: false
 

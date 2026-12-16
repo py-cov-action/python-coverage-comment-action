@@ -431,6 +431,54 @@ def test_post_comment__update_error(gh, session):
         )
 
 
+@pytest.mark.parametrize(
+    "commit_sha, expected_json",
+    [
+        ("abc", {"type": "generic", "body": "hi!", "commit_oid": "abc"}),
+        (None, {"type": "generic", "body": "hi!"}),
+    ],
+)
+def test_publish_pr_artifact(gh, session, get_logs, commit_sha, expected_json):
+    session.register(
+        "PUT",
+        "/repos/foo/bar/pulls/123/artifacts/Coverage%20report",
+        match_json=expected_json,
+        match_headers={"X-GitHub-Api-Version": github.PR_ARTIFACTS_API_VERSION},
+        json={"id": 1},
+    )
+
+    github.publish_pr_artifact(
+        github=gh,
+        repository="foo/bar",
+        pr_number=123,
+        name="Coverage report",
+        contents="hi!",
+        commit_sha=commit_sha,
+    )
+
+    assert get_logs("INFO", "Pull request artifact 'Coverage report' published")
+
+
+@pytest.mark.parametrize("status_code", [403, 404, 422])
+def test_publish_pr_artifact__error(gh, session, get_logs, status_code):
+    session.register(
+        "PUT",
+        "/repos/foo/bar/pulls/123/artifacts/Coverage%20report",
+        status_code=status_code,
+    )
+
+    github.publish_pr_artifact(
+        github=gh,
+        repository="foo/bar",
+        pr_number=123,
+        name="Coverage report",
+        contents="hi!",
+        commit_sha=None,
+    )
+
+    assert get_logs("WARNING", "Could not publish the pull request artifact")
+
+
 def test_set_output(output_file):
     github.set_output(github_output=output_file, foo=True)
 

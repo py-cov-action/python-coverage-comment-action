@@ -109,6 +109,13 @@ inputs:
     description: >
       If false, will not write the coverage report to the job summary.
     default: true
+  PUBLISH_PR_ARTIFACT:
+    description: >
+      If true, will also publish the coverage report as a pull request artifact
+      (GitHub preview feature, shown in the PR's "Artifacts" tab). Independent
+      from COMMENT_ON_PR. Requires the `pull-requests: write` permission, so it
+      doesn't work on pull requests from forks.
+    default: false
   ANNOTATE_MISSING_LINES:
     description: >
       If true, will create an annotation on every line with missing coverage on a pull request.
@@ -200,6 +207,7 @@ runs:
     MERGE_COVERAGE_FILES: ${{ inputs.MERGE_COVERAGE_FILES }}
     COMMENT_ON_PR: ${{ inputs.COMMENT_ON_PR }}
     WRITE_JOB_SUMMARY: ${{ inputs.WRITE_JOB_SUMMARY }}
+    PUBLISH_PR_ARTIFACT: ${{ inputs.PUBLISH_PR_ARTIFACT }}
     ANNOTATE_MISSING_LINES: ${{ inputs.ANNOTATE_MISSING_LINES }}
     ANNOTATION_TYPE: ${{ inputs.ANNOTATION_TYPE }}
     VERBOSE: ${{ inputs.VERBOSE }}

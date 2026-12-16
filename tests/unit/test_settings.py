@@ -49,6 +49,8 @@ def test_config__from_environ__ok():
             "MERGE_COVERAGE_FILES": "true",
             "COMMENT_ON_PR": "false",
             "WRITE_JOB_SUMMARY": "false",
+            "PUBLISH_PR_ARTIFACT": "true",
+            "GITHUB_SHA": "abc123",
             "ANNOTATE_MISSING_LINES": "false",
             "ANNOTATION_TYPE": "error",
             "VERBOSE": "false",
@@ -76,6 +78,8 @@ def test_config__from_environ__ok():
         MERGE_COVERAGE_FILES=True,
         COMMENT_ON_PR=False,
         WRITE_JOB_SUMMARY=False,
+        PUBLISH_PR_ARTIFACT=True,
+        GITHUB_SHA="abc123",
         ANNOTATE_MISSING_LINES=False,
         ANNOTATION_TYPE="error",
         VERBOSE=False,
@@ -204,6 +208,32 @@ def test_final_coverage_data_branch(config):
         SUBPROJECT_ID="bar",
     )
     assert config_obj.FINAL_COVERAGE_DATA_BRANCH == "foo-bar"
+
+
+@pytest.mark.parametrize(
+    "subproject_id, expected",
+    [
+        (None, "Coverage report"),
+        ("bar", "Coverage report - bar"),
+    ],
+)
+def test_final_pr_artifact_name(config, subproject_id, expected):
+    assert config(SUBPROJECT_ID=subproject_id).FINAL_PR_ARTIFACT_NAME == expected
+
+
+@pytest.mark.parametrize(
+    "payload, expected",
+    [
+        ({"pull_request": {"head": {"sha": "head-sha"}}}, "head-sha"),
+        ({"ref": "refs/heads/foo"}, "github-sha"),
+    ],
+)
+def test_github_head_sha(tmp_path, config, payload, expected):
+    path = tmp_path / "event.json"
+    path.write_text(json.dumps(payload))
+    config_obj = config(GITHUB_EVENT_PATH=path, GITHUB_SHA="github-sha")
+
+    assert config_obj.GITHUB_HEAD_SHA == expected
 
 
 @pytest.mark.parametrize("merged", [True, False])
