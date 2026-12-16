@@ -140,6 +140,17 @@ def test_public_repo(
         in comment
     )
 
+    # Publishing failures only log a warning, so check the artifact exists. The
+    # list only returns artifacts associated with the PR head commit.
+    artifact_names = gh_me(
+        "api",
+        "-H",
+        "X-GitHub-Api-Version: 2026-03-10",
+        f"{repo_api_url}/pulls/1/artifacts",
+        "--jq=.[].name",
+    )
+    assert "Coverage report - my-great-project" in artifact_names.splitlines()
+
     # Let's merge the PR and see if everything works fine
     gh_me("pr", "merge", "1", "--merge")
     git("fetch", env={"GITHUB_TOKEN": token_me})
