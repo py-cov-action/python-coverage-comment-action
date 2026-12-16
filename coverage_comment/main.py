@@ -241,6 +241,16 @@ def process_pr(
             content=summary_comment, github_step_summary=config.GITHUB_STEP_SUMMARY
         )
 
+    if pr_number is not None and config.PUBLISH_PR_ARTIFACT:
+        github.publish_pr_artifact(
+            github=gh,
+            repository=config.GITHUB_REPOSITORY,
+            pr_number=pr_number,
+            name=config.FINAL_PR_ARTIFACT_NAME,
+            contents=summary_comment,
+            commit_sha=config.GITHUB_HEAD_SHA,
+        )
+
     if pr_number is not None and config.ANNOTATE_MISSING_LINES:
         annotations = diff_grouper.get_diff_missing_groups(
             coverage=coverage, diff_coverage=diff_coverage

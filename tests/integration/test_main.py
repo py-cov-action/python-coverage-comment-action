@@ -695,6 +695,58 @@ def test_action__pull_request__comment_disabled(
     )
 
 
+def test_action__pull_request__publish_pr_artifact(
+    pull_request_config,
+    session,
+    in_integration_env,
+    summary_file,
+    git,
+    fake_process,
+):
+    session.register(
+        "GET",
+        "/repos/py-cov-action/foobar",
+        json={"default_branch": "main", "visibility": "public"},
+    )
+    session.register(
+        "GET",
+        "/repos/py-cov-action/foobar/contents/data.json",
+        match_params={"ref": "python-coverage-comment-action-data"},
+        status_code=404,
+    )
+    session.register("GET", "/repos/py-cov-action/foobar/pulls/2", text=DIFF_STDOUT)
+    session.register(
+        "PUT",
+        "/repos/py-cov-action/foobar/pulls/2/artifacts/Coverage%20report",
+        json={"id": 1},
+    )
+
+    fake_process.pass_command(["coverage", "combine"])
+    fake_process.pass_command(["coverage", "json", "-o", "-"])
+
+    result = main.action(
+        config=pull_request_config(
+            COMMENT_ON_PR=False,
+            PUBLISH_PR_ARTIFACT=True,
+            GITHUB_SHA="abc",
+            GITHUB_STEP_SUMMARY=summary_file,
+        ),
+        github_session=session,
+        http_session=session,
+        git=git,
+    )
+    assert result == 0
+
+    request = session.get_request(
+        "PUT", "/repos/py-cov-action/foobar/pulls/2/artifacts/Coverage%20report"
+    )
+    assert request is not None
+    payload = json.loads(request.content)
+    assert payload["type"] == "generic"
+    assert payload["commit_oid"] == "abc"
+    assert payload["body"] == summary_file.read_text()
+
+
 def test_action__pull_request__job_summary_disabled(
     pull_request_config,
     session,
