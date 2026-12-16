@@ -13,18 +13,18 @@
 | coverage\_comment/coverage.py       |      137 |        0 |       26 |        0 |    100% |           |
 | coverage\_comment/diff\_grouper.py  |       12 |        0 |        4 |        0 |    100% |           |
 | coverage\_comment/files.py          |       65 |        0 |        4 |        0 |    100% |           |
-| coverage\_comment/github.py         |      156 |        0 |       26 |        0 |    100% |           |
+| coverage\_comment/github.py         |      166 |        0 |       28 |        0 |    100% |           |
 | coverage\_comment/github\_client.py |       87 |        0 |       14 |        0 |    100% |           |
 | coverage\_comment/groups.py         |       35 |        0 |        6 |        0 |    100% |           |
 | coverage\_comment/json.py           |       22 |        0 |        2 |        0 |    100% |           |
 | coverage\_comment/log.py            |        5 |        0 |        0 |        0 |    100% |           |
 | coverage\_comment/log\_utils.py     |       11 |        0 |        0 |        0 |    100% |           |
-| coverage\_comment/main.py           |      161 |        0 |       32 |        0 |    100% |           |
-| coverage\_comment/settings.py       |      160 |        2 |       16 |        0 |     99% |  148, 152 |
+| coverage\_comment/main.py           |      163 |        0 |       34 |        0 |    100% |           |
+| coverage\_comment/settings.py       |      177 |        2 |       18 |        0 |     99% |  154, 158 |
 | coverage\_comment/storage.py        |       77 |        0 |       12 |        0 |    100% |           |
 | coverage\_comment/subprocess.py     |       46 |        0 |        2 |        0 |    100% |           |
 | coverage\_comment/template.py       |      126 |        0 |       28 |        0 |    100% |           |
-| **TOTAL**                           | **1170** |    **2** |  **192** |    **0** | **99%** |           |
+| **TOTAL**                           | **1199** |    **2** |  **198** |    **0** | **99%** |           |
 
 
 ## Setup coverage badge
